@@ -159,9 +159,9 @@ static async Task EnsureDatabaseAsync(WebApplication app)
             logger.LogInformation("Схема и демо-данные загружены");
             return;
         }
-        catch (Exception ex) when (attempt < 30)
+        catch (Exception ex) when (attempt < 60)
         {
-            logger.LogWarning("База не готова (попытка {Attempt}/30): {Message}", attempt, ex.Message);
+            logger.LogWarning("База не готова (попытка {Attempt}/60): {Message}", attempt, ex.Message);
             await Task.Delay(TimeSpan.FromSeconds(2));
         }
     }
