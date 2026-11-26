@@ -1,8 +1,18 @@
 using Microsoft.EntityFrameworkCore;
 using SneakersShopWeb.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// В контейнере приложение работает по HTTP за обратным прокси (Caddy/nginx):
+// доверяем заголовкам X-Forwarded-Proto/For, чтобы схема запроса оставалась https
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // Добавляем поддержку сессий (нужно для корзины)
 builder.Services.AddSession();
@@ -36,6 +46,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -54,5 +66,8 @@ app.UseAuthorization();  // Проверяем права доступа
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+// Проверка живости для хостинга/контейнера
+app.MapGet("/healthz", () => Results.Text("ok"));
 
 app.Run();

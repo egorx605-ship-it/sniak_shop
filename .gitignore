@@ -27,3 +27,6 @@ Desktop.ini
 # Local-only settings
 appsettings.*.local.json
 *.local.json
+
+# Deploy secrets (см. .env.example)
+.env

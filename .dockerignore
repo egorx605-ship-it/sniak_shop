@@ -1,0 +1,14 @@
+bin/
+obj/
+.git/
+.gitignore
+.vs/
+.idea/
+.vscode/
+design/
+deploy/
+*.md
+Dockerfile
+docker-compose*.yml
+.env
+.env.*

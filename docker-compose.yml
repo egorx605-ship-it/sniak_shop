@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sneakers_shop
+      POSTGRES_USER: sneakers
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-sneakers_pg_2026}
+    volumes:
+      # postgres:18+ хранит данные в /var/lib/postgresql/18/docker
+      - pgdata:/var/lib/postgresql
+      # Схема + демо-данные (10 товаров, размеры, пользователи, заказ №5).
+      # Скрипт выполняется один раз — при первом создании тома pgdata.
+      - ./deploy/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sneakers -d sneakers_shop"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: .
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=sneakers_shop;Username=sneakers;Password=${DB_PASSWORD:-sneakers_pg_2026}"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+
+volumes:
+  pgdata:
