@@ -10,4 +10,9 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Демо-данные: применяются автоматически, если база пустая (см. Program.cs) -->
+    <Content Include="Data\seed.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -2,7 +2,6 @@
 -- PostgreSQL database dump
 --
 
-\restrict DVL8AlwHw2MIDU8DNOLIkEAUAp0J2fge9uRqHtrSKQeXyfvABdGS16Ln4vhxfAg
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -423,149 +422,129 @@ ALTER TABLE ONLY public.users ALTER COLUMN id SET DEFAULT nextval('public.users_
 -- Data for Name: categories; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.categories (id, name) FROM stdin;
-1	Кроссовки
-2	Кеды
-3	Ботинки
-\.
+INSERT INTO public.categories VALUES (1, 'Кроссовки');
+INSERT INTO public.categories VALUES (2, 'Кеды');
+INSERT INTO public.categories VALUES (3, 'Ботинки');
 
 
 --
 -- Data for Name: manufacturers; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.manufacturers (id, name) FROM stdin;
-1	Nike
-2	Adidas
-3	Puma
-4	Reebok
-\.
+INSERT INTO public.manufacturers VALUES (1, 'Nike');
+INSERT INTO public.manufacturers VALUES (2, 'Adidas');
+INSERT INTO public.manufacturers VALUES (3, 'Puma');
+INSERT INTO public.manufacturers VALUES (4, 'Reebok');
 
 
 --
 -- Data for Name: order_items; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.order_items (id, order_id, product_item_id, quantity, unit_price) FROM stdin;
-9	5	12	1	7490.00
-\.
+INSERT INTO public.order_items VALUES (9, 5, 12, 1, 7490.00);
 
 
 --
 -- Data for Name: orders; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.orders (id, order_date, client_last_name, client_first_name, client_middle_name, total_sum) FROM stdin;
-5	2026-11-16	костин	костя	\N	7490.00
-\.
+INSERT INTO public.orders VALUES (5, '2026-11-16', 'костин', 'костя', NULL, 7490.00);
 
 
 --
 -- Data for Name: product_items; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.product_items (id, product_id, size_id, quantity) FROM stdin;
-1	1	5	10
-2	1	6	5
-3	1	7	2
-4	1	8	0
-5	2	5	7
-6	2	6	4
-7	2	7	8
-8	3	4	12
-9	3	5	3
-10	3	6	6
-11	4	5	9
-13	4	7	0
-35	11	6	8
-36	11	5	2
-37	11	4	10
-38	11	3	5
-42	13	6	1
-43	13	5	6
-44	13	4	4
-46	14	6	5
-47	14	5	3
-48	15	3	2
-49	15	2	8
-50	15	1	10
-51	16	7	0
-52	16	6	2
-53	16	5	3
-54	16	4	4
-45	14	7	7
-40	12	3	9
-39	12	4	3
-41	12	2	7
-12	4	6	0
-\.
+INSERT INTO public.product_items VALUES (1, 1, 5, 10);
+INSERT INTO public.product_items VALUES (2, 1, 6, 5);
+INSERT INTO public.product_items VALUES (3, 1, 7, 2);
+INSERT INTO public.product_items VALUES (4, 1, 8, 0);
+INSERT INTO public.product_items VALUES (5, 2, 5, 7);
+INSERT INTO public.product_items VALUES (6, 2, 6, 4);
+INSERT INTO public.product_items VALUES (7, 2, 7, 8);
+INSERT INTO public.product_items VALUES (8, 3, 4, 12);
+INSERT INTO public.product_items VALUES (9, 3, 5, 3);
+INSERT INTO public.product_items VALUES (10, 3, 6, 6);
+INSERT INTO public.product_items VALUES (11, 4, 5, 9);
+INSERT INTO public.product_items VALUES (13, 4, 7, 0);
+INSERT INTO public.product_items VALUES (35, 11, 6, 8);
+INSERT INTO public.product_items VALUES (36, 11, 5, 2);
+INSERT INTO public.product_items VALUES (37, 11, 4, 10);
+INSERT INTO public.product_items VALUES (38, 11, 3, 5);
+INSERT INTO public.product_items VALUES (42, 13, 6, 1);
+INSERT INTO public.product_items VALUES (43, 13, 5, 6);
+INSERT INTO public.product_items VALUES (44, 13, 4, 4);
+INSERT INTO public.product_items VALUES (46, 14, 6, 5);
+INSERT INTO public.product_items VALUES (47, 14, 5, 3);
+INSERT INTO public.product_items VALUES (48, 15, 3, 2);
+INSERT INTO public.product_items VALUES (49, 15, 2, 8);
+INSERT INTO public.product_items VALUES (50, 15, 1, 10);
+INSERT INTO public.product_items VALUES (51, 16, 7, 0);
+INSERT INTO public.product_items VALUES (52, 16, 6, 2);
+INSERT INTO public.product_items VALUES (53, 16, 5, 3);
+INSERT INTO public.product_items VALUES (54, 16, 4, 4);
+INSERT INTO public.product_items VALUES (45, 14, 7, 7);
+INSERT INTO public.product_items VALUES (40, 12, 3, 9);
+INSERT INTO public.product_items VALUES (39, 12, 4, 3);
+INSERT INTO public.product_items VALUES (41, 12, 2, 7);
+INSERT INTO public.product_items VALUES (12, 4, 6, 0);
 
 
 --
 -- Data for Name: products; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.products (id, name, image_path, composition, description, price, category_id, subcategory_id, manufacturer_id) FROM stdin;
-1	Air Zoom Pegasus 40	/images/products/shoe-03.png	Текстиль, резина	Беговые кроссовки	12990.00	1	1	1
-2	Ultraboost 22	/images/products/shoe-05.png	Primeknit	Комфорт для города	14990.00	1	2	2
-3	Stan Smith Classic	/images/products/shoe-08.png	Кожа	Классические кеды	8990.00	2	3	2
-4	RS-X Reinvention	/images/products/shoe-07.png	Текстиль	Повседневные	7490.00	1	2	3
-11	Nike Air Max 270	/images/products/shoe-01.png	Текстиль, кожа	Максимальная амортизация	14990.00	1	1	1
-12	Adidas Originals Superstar	/images/products/shoe-09.png	Кожа	Легендарные кеды с ракушкой	9990.00	2	3	2
-13	Puma RS-X³ Puzzle	/images/products/shoe-10.png	Текстиль, замша	Яркий дизайн в стиле ретро	11990.00	1	2	3
-14	New Balance 990v5	/images/products/shoe-02.png	Замша, сетка	Американское качество	18990.00	1	1	4
-15	Reebok Club C 85	/images/products/shoe-06.png	Кожа	Классические теннисные кеды	8490.00	2	3	4
-16	Asics Gel-Kayano 29	/images/products/shoe-04.png	Текстиль	Профессиональные беговые	16990.00	1	1	2
-\.
+INSERT INTO public.products VALUES (1, 'Air Zoom Pegasus 40', '/images/products/shoe-03.png', 'Текстиль, резина', 'Беговые кроссовки', 12990.00, 1, 1, 1);
+INSERT INTO public.products VALUES (2, 'Ultraboost 22', '/images/products/shoe-05.png', 'Primeknit', 'Комфорт для города', 14990.00, 1, 2, 2);
+INSERT INTO public.products VALUES (3, 'Stan Smith Classic', '/images/products/shoe-08.png', 'Кожа', 'Классические кеды', 8990.00, 2, 3, 2);
+INSERT INTO public.products VALUES (4, 'RS-X Reinvention', '/images/products/shoe-07.png', 'Текстиль', 'Повседневные', 7490.00, 1, 2, 3);
+INSERT INTO public.products VALUES (11, 'Nike Air Max 270', '/images/products/shoe-01.png', 'Текстиль, кожа', 'Максимальная амортизация', 14990.00, 1, 1, 1);
+INSERT INTO public.products VALUES (12, 'Adidas Originals Superstar', '/images/products/shoe-09.png', 'Кожа', 'Легендарные кеды с ракушкой', 9990.00, 2, 3, 2);
+INSERT INTO public.products VALUES (13, 'Puma RS-X³ Puzzle', '/images/products/shoe-10.png', 'Текстиль, замша', 'Яркий дизайн в стиле ретро', 11990.00, 1, 2, 3);
+INSERT INTO public.products VALUES (14, 'New Balance 990v5', '/images/products/shoe-02.png', 'Замша, сетка', 'Американское качество', 18990.00, 1, 1, 4);
+INSERT INTO public.products VALUES (15, 'Reebok Club C 85', '/images/products/shoe-06.png', 'Кожа', 'Классические теннисные кеды', 8490.00, 2, 3, 4);
+INSERT INTO public.products VALUES (16, 'Asics Gel-Kayano 29', '/images/products/shoe-04.png', 'Текстиль', 'Профессиональные беговые', 16990.00, 1, 1, 2);
 
 
 --
 -- Data for Name: roles; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.roles (id, name) FROM stdin;
-1	Администратор
-2	Менеджер
-3	Авторизованный пользователь
-\.
+INSERT INTO public.roles VALUES (1, 'Администратор');
+INSERT INTO public.roles VALUES (2, 'Менеджер');
+INSERT INTO public.roles VALUES (3, 'Авторизованный пользователь');
 
 
 --
 -- Data for Name: sizes; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.sizes (id, value) FROM stdin;
-1	38
-2	39
-3	40
-4	41
-5	42
-6	43
-7	44
-8	45
-\.
+INSERT INTO public.sizes VALUES (1, '38');
+INSERT INTO public.sizes VALUES (2, '39');
+INSERT INTO public.sizes VALUES (3, '40');
+INSERT INTO public.sizes VALUES (4, '41');
+INSERT INTO public.sizes VALUES (5, '42');
+INSERT INTO public.sizes VALUES (6, '43');
+INSERT INTO public.sizes VALUES (7, '44');
+INSERT INTO public.sizes VALUES (8, '45');
 
 
 --
 -- Data for Name: subcategories; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.subcategories (id, name, category_id) FROM stdin;
-1	Беговые	1
-2	Повседневные	1
-3	Классические	2
-\.
+INSERT INTO public.subcategories VALUES (1, 'Беговые', 1);
+INSERT INTO public.subcategories VALUES (2, 'Повседневные', 1);
+INSERT INTO public.subcategories VALUES (3, 'Классические', 2);
 
 
 --
 -- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-COPY public.users (id, login, last_name, first_name, middle_name, role_id) FROM stdin;
-1	admin	Петров	Иван	Сергеевич	1
-2	manager	Сидорова	Анна	Петровна	2
-3	user	Иванов	Алексей	Игоревич	3
-\.
+INSERT INTO public.users VALUES (1, 'admin', 'Петров', 'Иван', 'Сергеевич', 1);
+INSERT INTO public.users VALUES (2, 'manager', 'Сидорова', 'Анна', 'Петровна', 2);
+INSERT INTO public.users VALUES (3, 'user', 'Иванов', 'Алексей', 'Игоревич', 3);
 
 
 --
@@ -850,5 +829,4 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict DVL8AlwHw2MIDU8DNOLIkEAUAp0J2fge9uRqHtrSKQeXyfvABdGS16Ln4vhxfAg
 

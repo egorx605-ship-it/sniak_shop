@@ -11,7 +11,7 @@ services:
       - pgdata:/var/lib/postgresql
       # Схема + демо-данные (10 товаров, размеры, пользователи, заказ №5).
       # Скрипт выполняется один раз — при первом создании тома pgdata.
-      - ./deploy/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./Data/seed.sql:/docker-entrypoint-initdb.d/01-seed.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U sneakers -d sneakers_shop"]
       interval: 5s
