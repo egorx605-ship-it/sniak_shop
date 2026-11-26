@@ -1,0 +1,308 @@
+@using System.Text.Json
+@using Microsoft.AspNetCore.Http
+@{
+    var cartRaw = Context.Session.GetString("Cart");
+    var cartIds = string.IsNullOrEmpty(cartRaw)
+        ? new List<int>()
+        : (JsonSerializer.Deserialize<List<int>>(cartRaw) ?? new List<int>());
+    var cartCount = cartIds.Count;
+
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var fio = User.FindFirst("FullName")?.Value ?? User.Identity?.Name ?? string.Empty;
+    var roleName = User.FindFirst("RoleName")?.Value ?? string.Empty;
+    var initials = string.Concat(fio
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(p => char.ToUpper(p[0])));
+    var isAdmin = User.IsInRole("Администратор");
+    var isStaff = isAdmin || User.IsInRole("Менеджер");
+    var active = ViewData["Active"] as string ?? string.Empty;
+    string Cur(string key) => active == key ? "page" : "false";
+}
+<!DOCTYPE html>
+<html lang="ru" data-rail="expanded">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>@ViewData["Title"] — Sneakers Shop</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="~/favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@@0;1&display=swap" rel="stylesheet" />
+    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@@400,500,600&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/css/shop.css" asp-append-version="true" />
+
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('shop-theme');
+                if (t) document.documentElement.setAttribute('data-theme', t);
+                var r = localStorage.getItem('shop-rail');
+                if (r) document.documentElement.setAttribute('data-rail', r);
+            } catch (e) { }
+        })();
+    </script>
+</head>
+<body>
+
+<div class="drape-bg" data-drape data-wind="1" data-pleat="44" data-interactive="false" aria-hidden="true">
+    <canvas class="drape-bg__canvas" data-drape-canvas></canvas>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" /></g></symbol>
+        <symbol id="i-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 8.5h15l-1 10.2a2 2 0 0 1-2 1.8H7.5a2 2 0 0 1-2-1.8z" /><path d="M8.8 8.5V7a3.2 3.2 0 0 1 6.4 0v1.5" /></g></symbol>
+        <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.5 8 4.2v8.6l-8 4.2-8-4.2V7.7z" /><path d="m4.3 7.9 7.7 4 7.7-4" /><path d="M12 11.9v8.4" /></g></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4" /><path d="M4.8 20c.5-3.7 3.6-5.6 7.2-5.6s6.7 1.9 7.2 5.6" /></g></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13" /><path d="M13 6.5 18.5 12 13 17.5" /></g></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.6 4.4 4.4L19 7.4" /></g></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 8v5" /><path d="M12 16.2v.2" /></g></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="3.6" /><path d="M12 3.2v1.6M12 19.2v1.6M4.2 12H2.6M21.4 12h-1.6M6.6 6.6 5.5 5.5M18.5 18.5l-1.1-1.1M17.4 6.6l1.1-1.1M5.5 18.5l1.1-1.1" /></g></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.4A8.4 8.4 0 0 1 9.6 4 8.6 8.6 0 1 0 20 14.4z" /></g></symbol>
+        <symbol id="i-collapse" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 8.5 7.5 12 11 15.5" /><path d="M16.5 8.5 13 12l3.5 3.5" /></g></symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 8V5.8A1.8 1.8 0 0 0 12.7 4H6.3a1.8 1.8 0 0 0-1.8 1.8v12.4A1.8 1.8 0 0 0 6.3 20h6.4a1.8 1.8 0 0 0 1.8-1.8V16" /><path d="M10.5 12h9M16.8 8.7 20 12l-3.2 3.3" /></g></symbol>
+        <symbol id="i-panel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="M9.5 4.5v15" /></g></symbol>
+
+        <symbol id="logo-shoe" viewBox="0 0 240 120">
+            <defs>
+                <mask id="logo-shoe-cut">
+                    <path fill="#fff" d="M24 84C22 56 34 36 56 29C68 25 76 33 80 42C84 51 90 55 97 54C103 53 107 58 110 63C124 66 140 69 156 71C178 75 196 81 208 88C216 93 220 100 220 106C220 110 214 113 207 113H42C31 113 24 104 24 96Z" />
+                    <path fill="#000" d="M102 97 118 72 129 72 113 97Z M116 97 132 72 143 72 127 97Z M130 97 146 72 157 72 141 97Z" />
+                </mask>
+            </defs>
+            <rect x="18" y="97" width="206" height="20" rx="10" fill="currentColor" />
+            <path fill="currentColor" mask="url(#logo-shoe-cut)" d="M24 84C22 56 34 36 56 29C68 25 76 33 80 42C84 51 90 55 97 54C103 53 107 58 110 63C124 66 140 69 156 71C178 75 196 81 208 88C216 93 220 100 220 106C220 110 214 113 207 113H42C31 113 24 104 24 96Z" />
+        </symbol>
+
+        <symbol id="shoe" viewBox="0 0 240 120">
+            <path class="s-sole" d="M20 74h196c12 0 20 8 20 19v4c0 6-5 11-11 11H26c-9 0-15-7-15-16v-6c0-7 4-12 9-12z" />
+            <path class="s-upper" d="M26 74c0-19 9-33 32-38l30-6c10-2 18 3 21 12l9 19c4 9 12 13 21 13h55c8 0 15 3 18 6H26z" />
+            <path class="s-collar" d="M58 36c9-7 22-10 31-5 4 2 4 7 1 10-7 6-17 9-26 8-7-1-10-8-6-13z" />
+            <path class="s-line" d="M95 44l15 6M91 52l17 7M87 60l19 7M83 67l21 6" />
+            <path class="s-line" d="M172 74c0-9 7-16 17-17" />
+            <path class="s-line" d="M40 74c0-13 3-24 9-31" />
+            <path class="s-line" d="M14 88h228" />
+        </symbol>
+    </defs>
+</svg>
+
+<div class="app">
+
+    <aside class="rail">
+        <div class="rail-top">
+            <button class="rail-toggle" type="button" data-rail-toggle aria-label="Свернуть панель" aria-expanded="true">
+                <svg><use href="#i-collapse" /></svg>
+            </button>
+            <a class="brand" href="@Url.Action("Index", "Home")">
+                <svg class="brand__mark"><use href="#logo-shoe" /></svg>
+                <span class="brand__text">
+                    <span class="brand__name">Sneakers Shop</span>
+                    <span class="brand__sub">магазин кроссовок</span>
+                </span>
+            </a>
+        </div>
+
+        <nav class="railnav" aria-label="Магазин">
+            <div class="mono railnav__label">Магазин</div>
+            <a href="@Url.Action("Index", "Home")" aria-current="@Cur("catalog")" title="Каталог">
+                <svg><use href="#i-grid" /></svg><span class="lbl">Каталог</span>
+            </a>
+            <a href="@Url.Action("Index", "Cart")" aria-current="@Cur("cart")" title="Корзина">
+                <svg><use href="#i-bag" /></svg><span class="lbl">Корзина</span>
+                @if (cartCount > 0)
+                {
+                    <span class="count">@cartCount</span>
+                }
+            </a>
+            @if (isStaff)
+            {
+                <a href="@(isAdmin ? "/Admin" : "/Manager")" title="Панель">
+                    <svg><use href="#i-panel" /></svg><span class="lbl">Панель</span>
+                </a>
+            }
+        </nav>
+
+        <div class="rail__foot">
+            @if (isAuth)
+            {
+                <div class="account-card" title="@fio · @roleName">
+                    <div class="avatar">@initials</div>
+                    <div class="who">
+                        <b>@fio</b>
+                        <span>@roleName</span>
+                    </div>
+                    <a class="account-card__out" href="@Url.Action("Logout", "Account")" aria-label="Выйти" title="Выйти">
+                        <svg><use href="#i-logout" /></svg>
+                    </a>
+                </div>
+            }
+            else
+            {
+                <a class="account-card" href="@Url.Action("Login", "Account")" title="Войти">
+                    <div class="avatar"><svg width="16" height="16"><use href="#i-user" /></svg></div>
+                    <div class="who">
+                        <b>Гость</b>
+                        <span>Войти в аккаунт</span>
+                    </div>
+                </a>
+            }
+
+            <button class="theme-btn" type="button" data-theme-toggle aria-label="Сменить тему">
+                <svg><use href="#i-moon" /></svg>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="wrap">
+            @if (TempData["Message"] is string message)
+            {
+                <div class="notices">
+                    <div class="alert alert--ok"><svg><use href="#i-check" /></svg><span>@message</span></div>
+                </div>
+            }
+            @if (TempData["Success"] is string success)
+            {
+                <div class="notices">
+                    <div class="alert alert--ok"><svg><use href="#i-check" /></svg><span>@success</span></div>
+                </div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="notices">
+                    <div class="alert alert--error"><svg><use href="#i-alert" /></svg><span>@error</span></div>
+                </div>
+            }
+
+            @RenderBody()
+        </div>
+    </main>
+</div>
+
+<nav class="tabs" aria-label="Разделы магазина">
+    <a href="@Url.Action("Index", "Home")" aria-current="@Cur("catalog")">
+        <svg><use href="#i-grid" /></svg>
+        <span>Каталог</span>
+    </a>
+    <a href="@Url.Action("Index", "Cart")" aria-current="@Cur("cart")">
+        <span class="tabs__icon">
+            <svg><use href="#i-bag" /></svg>
+            @if (cartCount > 0)
+            {
+                <span class="tabs__badge">@cartCount</span>
+            }
+        </span>
+        <span>Корзина</span>
+    </a>
+    @if (isStaff)
+    {
+        <a href="@(isAdmin ? "/Admin" : "/Manager")">
+            <svg><use href="#i-panel" /></svg>
+            <span>Панель</span>
+        </a>
+    }
+    @if (isAuth)
+    {
+        <details class="tabs__account">
+            <summary>
+                <span class="avatar avatar--tab" aria-hidden="true">@initials</span>
+                <span>Аккаунт</span>
+            </summary>
+            <div class="tabs__sheet">
+                <div class="tabs__who">
+                    <div class="avatar" aria-hidden="true">@initials</div>
+                    <div class="who">
+                        <b>@fio</b>
+                        <span>@roleName</span>
+                    </div>
+                </div>
+                @if (isStaff)
+                {
+                    <a class="tabs__link" href="@(isAdmin ? "/Admin" : "/Manager")">Панель управления</a>
+                }
+                <a class="tabs__link tabs__link--danger" href="@Url.Action("Logout", "Account")">Выйти</a>
+            </div>
+        </details>
+    }
+    else
+    {
+        <a href="@Url.Action("Login", "Account")" aria-current="@Cur("login")">
+            <svg><use href="#i-user" /></svg>
+            <span>Войти</span>
+        </a>
+    }
+</nav>
+
+<script src="~/js/drape-background.js" asp-append-version="true" defer></script>
+
+<script>
+    (function () {
+        var root = document.documentElement;
+
+        /* тема */
+        function syncTheme(theme) {
+            document.querySelectorAll('[data-theme-toggle] use').forEach(function (use) {
+                use.setAttribute('href', theme === 'dark' ? '#i-sun' : '#i-moon');
+            });
+        }
+
+        var initialTheme = root.getAttribute('data-theme')
+            || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        syncTheme(initialTheme);
+
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                var next = (root.getAttribute('data-theme') || initialTheme) === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                syncTheme(next);
+                try { localStorage.setItem('shop-theme', next); } catch (e) { }
+            });
+        });
+
+        /* сворачивание панели */
+        var toggle = document.querySelector('[data-rail-toggle]');
+
+        function applyRail(collapsed) {
+            root.setAttribute('data-rail', collapsed ? 'collapsed' : 'expanded');
+            if (!toggle) return;
+            toggle.setAttribute('aria-expanded', String(!collapsed));
+            toggle.setAttribute('aria-label', collapsed ? 'Развернуть панель' : 'Свернуть панель');
+        }
+
+        var collapsed = root.getAttribute('data-rail') === 'collapsed';
+        applyRail(collapsed);
+
+        if (toggle) {
+            toggle.addEventListener('click', function () {
+                collapsed = !collapsed;
+                applyRail(collapsed);
+                try { localStorage.setItem('shop-rail', collapsed ? 'collapsed' : 'expanded'); } catch (e) { }
+            });
+        }
+
+        /* мобильное меню аккаунта: закрытие по клику вне и по Escape */
+        function closeSheets() {
+            document.querySelectorAll('.tabs__account[open]').forEach(function (details) {
+                details.removeAttribute('open');
+            });
+        }
+
+        document.addEventListener('click', function (event) {
+            document.querySelectorAll('.tabs__account[open]').forEach(function (details) {
+                if (!details.contains(event.target)) details.removeAttribute('open');
+            });
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') closeSheets();
+        });
+    })();
+</script>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

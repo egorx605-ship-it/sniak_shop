@@ -1,0 +1,92 @@
+﻿@model IEnumerable<SneakersShopWeb.Models.Product>
+
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = "Каталог";
+    ViewData["Active"] = "catalog";
+
+    var products = Model.ToList();
+    var inStock = products.Count(p => p.ProductItems.Any(pi => pi.Quantity > 0));
+}
+
+<section class="hero">
+    <div class="hero__top">
+        <div class="eyebrow mono"><span class="dot"></span>Каталог · @RuFormat.Models(products.Count)</div>
+        <div class="hero__meta">
+            <div class="n">@inStock</div>
+            <div class="footnote muted">в наличии сегодня</div>
+        </div>
+    </div>
+
+    <h1 class="display">Кроссовки, в которых <em>есть история.</em></h1>
+</section>
+
+@if (products.Count == 0)
+{
+    <section class="cart-empty">
+        <div class="cart-empty__icon"><svg><use href="#i-box" /></svg></div>
+        <h2 class="title-3">Каталог пуст</h2>
+        <p class="footnote muted" style="max-width: 320px">Товары появятся здесь, как только их добавят в базу.</p>
+    </section>
+}
+else
+{
+    <div class="grid">
+        @foreach (var item in products)
+        {
+            var sizes = item.ProductItems
+                .Where(pi => pi.Quantity > 0)
+                .OrderBy(pi => pi.SizeId)
+                .ToList();
+
+            <article class="card @(sizes.Count == 0 ? "card--out" : "")">
+                <div class="media">
+                    @if (!string.IsNullOrWhiteSpace(item.ImagePath))
+                    {
+                        <img src="@item.ImagePath" alt="@item.Name" loading="lazy" onerror="this.remove()" />
+                    }
+                    else
+                    {
+                        <svg class="media__fallback" aria-hidden="true"><use href="#shoe" /></svg>
+                    }
+                </div>
+
+                <div class="body-x">
+                    <div class="name-row">
+                        <h2 class="headline" title="@item.Name">@item.Name</h2>
+                        <span class="price">@item.Price.ToString("N0") ₽</span>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(item.Description))
+                    {
+                        <p class="desc">@item.Description</p>
+                    }
+
+                    @if (sizes.Count > 0)
+                    {
+                        <form class="buy" action="@Url.Action("Add", "Cart")" method="post">
+                            <div class="chips" role="radiogroup" aria-label="Размер">
+                                @for (var i = 0; i < sizes.Count; i++)
+                                {
+                                    var pi = sizes[i];
+                                    <label class="chip" title="В наличии @pi.Quantity шт.">
+                                        <input type="radio" name="itemId" value="@pi.Id" checked="@(i == 0)" />
+                                        <span>@pi.Size?.Value</span>
+                                    </label>
+                                }
+                            </div>
+                            <button class="btn btn--primary" type="submit">В корзину</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="sold">
+                            <svg width="16" height="16"><use href="#i-alert" /></svg>
+                            Нет в наличии
+                        </div>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}

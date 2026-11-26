@@ -1,0 +1,44 @@
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = "Вход";
+    ViewData["Active"] = "login";
+}
+
+<div class="auth">
+    <div class="auth-card">
+        <svg class="brand__mark" aria-hidden="true"><use href="#logo-shoe" /></svg>
+
+        <h1 class="title-2">Вход в Sneakers Shop</h1>
+        <p class="footnote muted" style="margin: 6px 0 var(--s5)">
+            В учебном проекте достаточно логина — пароль не нужен.
+        </p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert--error" style="margin-bottom: var(--s4)">
+                <svg><use href="#i-alert" /></svg>
+                <span>@ViewBag.Error</span>
+            </div>
+        }
+
+        <form method="post">
+            <div class="field">
+                <label for="login">Логин</label>
+                <input class="input"
+                       id="login"
+                       name="login"
+                       type="text"
+                       placeholder="admin, manager или user"
+                       autocomplete="username"
+                       autocapitalize="off"
+                       spellcheck="false"
+                       required
+                       autofocus />
+            </div>
+
+            <button class="btn btn--primary" type="submit">Войти</button>
+        </form>
+
+        <p class="hint">Доступные учётные записи: admin, manager, user</p>
+    </div>
+</div>

@@ -1,0 +1,83 @@
+@model List<SneakersShopWeb.Models.User>
+@{
+    Layout = "_PanelLayout";
+    var query = ViewBag.Query as string ?? "";
+}
+
+<div class="page-head">
+    <div>
+        <h2 class="page-title">Пользователи</h2>
+        <p class="page-lead">Учётные записи и роли. Вход в систему выполняется по логину, без пароля.</p>
+    </div>
+    <div style="flex:1"></div>
+    <span class="badge badge--neutral">@Model.Count @RuFormat.Plural(Model.Count, "запись", "записи", "записей")</span>
+</div>
+
+<form class="toolbar" method="get" action="@Url.Action("Users", "Admin")" role="search">
+    <div class="search">
+        <svg><use href="#i-search" /></svg>
+        <input class="input" type="search" name="q" value="@query" placeholder="Поиск по логину или ФИО" autocomplete="off" />
+    </div>
+    @if (!string.IsNullOrWhiteSpace(query))
+    {
+        <a class="btn btn--ghost" href="@Url.Action("Users", "Admin")">Сбросить</a>
+    }
+</form>
+
+<section class="card card--flush">
+    @if (Model.Count == 0)
+    {
+        <div class="empty">
+            <span class="empty__icon"><svg><use href="#i-users" /></svg></span>
+            <h3>Ничего не найдено</h3>
+            <p class="muted" style="margin:0">Попробуйте другой запрос.</p>
+        </div>
+    }
+    else
+    {
+        <div class="tbl-wrap">
+            <table class="tbl">
+                <thead>
+                    <tr>
+                        <th>Сотрудник</th>
+                        <th>Логин</th>
+                        <th>Роль</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        var initials = string.Concat(user.FullName
+                            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                            .Take(2)
+                            .Select(p => char.ToUpper(p[0])));
+
+                        <tr>
+                            <td>
+                                <div style="display:flex;align-items:center;gap:var(--s3)">
+                                    <div class="avatar">@initials</div>
+                                    <div class="t-strong">@user.FullName</div>
+                                </div>
+                            </td>
+                            <td><span class="mono" style="font-size:12px;letter-spacing:.04em">@user.Login</span></td>
+                            <td>
+                                @if (user.RoleId == 1)
+                                {
+                                    <span class="badge badge--accent">@user.Role?.Name</span>
+                                }
+                                else if (user.RoleId == 2)
+                                {
+                                    <span class="badge badge--low">@user.Role?.Name</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge--neutral">@user.Role?.Name</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

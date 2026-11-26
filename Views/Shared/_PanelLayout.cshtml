@@ -1,0 +1,254 @@
+@{
+    var isAdmin = ViewData["IsAdmin"] as bool? ?? false;
+    var panel = isAdmin ? "Admin" : "Manager";
+    var active = ViewData["Active"] as string ?? "";
+    var fio = ViewData["FullName"] as string ?? "Сотрудник";
+    var role = ViewData["RoleName"] as string ?? "";
+    var initials = string.Concat(fio
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(p => char.ToUpper(p[0])));
+    string Cur(string key) => active == key ? "page" : "false";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] — Sneakers Shop</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="~/favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@@0;1&display=swap" rel="stylesheet" />
+    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@@400,500,600&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="~/css/panel.css" asp-append-version="true" />
+
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('panel-theme');
+                if (t) document.documentElement.setAttribute('data-theme', t);
+            } catch (e) { }
+        })();
+    </script>
+</head>
+<body class="panel-body">
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="logo-shoe" viewBox="0 0 240 120">
+            <defs>
+                <mask id="logo-shoe-cut">
+                    <path fill="#fff" d="M24 84C22 56 34 36 56 29C68 25 76 33 80 42C84 51 90 55 97 54C103 53 107 58 110 63C124 66 140 69 156 71C178 75 196 81 208 88C216 93 220 100 220 106C220 110 214 113 207 113H42C31 113 24 104 24 96Z" />
+                    <path fill="#000" d="M102 97 118 72 129 72 113 97Z M116 97 132 72 143 72 127 97Z M130 97 146 72 157 72 141 97Z" />
+                </mask>
+            </defs>
+            <rect x="18" y="97" width="206" height="20" rx="10" fill="currentColor" />
+            <path fill="currentColor" mask="url(#logo-shoe-cut)" d="M24 84C22 56 34 36 56 29C68 25 76 33 80 42C84 51 90 55 97 54C103 53 107 58 110 63C124 66 140 69 156 71C178 75 196 81 208 88C216 93 220 100 220 106C220 110 214 113 207 113H42C31 113 24 104 24 96Z" />
+        </symbol>
+        <symbol id="i-grid" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3.5" y="3.5" width="7" height="7" rx="2.2" />
+                <rect x="13.5" y="3.5" width="7" height="7" rx="2.2" />
+                <rect x="3.5" y="13.5" width="7" height="7" rx="2.2" />
+                <rect x="13.5" y="13.5" width="7" height="7" rx="2.2" />
+            </g>
+        </symbol>
+        <symbol id="i-bag" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5.5 8.5h13l-1 11.5h-11z" />
+                <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" />
+            </g>
+        </symbol>
+        <symbol id="i-box" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3.5 20 8v8l-8 4.5L4 16V8z" />
+                <path d="M4 8l8 4.5L20 8M12 12.5V20.5" />
+            </g>
+        </symbol>
+        <symbol id="i-tag" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12.5V5.5a1.5 1.5 0 0 1 1.5-1.5h7l7 7-7.5 7.5z" />
+                <circle cx="8.8" cy="8.8" r="1.4" />
+            </g>
+        </symbol>
+        <symbol id="i-users" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9.5" cy="8" r="3.2" />
+                <path d="M3.8 19.5c.6-3.2 2.9-5 5.7-5s5.1 1.8 5.7 5" />
+                <path d="M16 5.2a3 3 0 0 1 0 5.8M17.8 14.4c1.9.4 3.2 1.9 3.6 4.3" />
+            </g>
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <circle cx="10.5" cy="10.5" r="6" />
+                <path d="m15.2 15.2 4 4" />
+            </g>
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4.5 7h15M9.5 7V5.2A1.2 1.2 0 0 1 10.7 4h2.6a1.2 1.2 0 0 1 1.2 1.2V7" />
+                <path d="M6.5 7l.8 12.1a1.4 1.4 0 0 0 1.4 1.3h6.6a1.4 1.4 0 0 0 1.4-1.3L17.5 7" />
+                <path d="M10.5 11v5.5M13.5 11v5.5" />
+            </g>
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24">
+            <path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        </symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <circle cx="12" cy="12" r="8.5" />
+                <path d="M12 7.8v5.4M12 16.4h.01" />
+            </g>
+        </symbol>
+        <symbol id="i-logout" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 8V5.8A1.8 1.8 0 0 0 12.7 4H6.3a1.8 1.8 0 0 0-1.8 1.8v12.4A1.8 1.8 0 0 0 6.3 20h6.4a1.8 1.8 0 0 0 1.8-1.8V16" />
+                <path d="M10.5 12h9M16.8 8.7 20 12l-3.2 3.3" />
+            </g>
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24">
+            <path d="M20.4 13.6A8.5 8.5 0 0 1 10.4 3.6a8.6 8.6 0 1 0 10 10z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" />
+            </g>
+        </symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 20h4l10-10a2.8 2.8 0 0 0-4-4L4 16z" />
+                <path d="M13.5 6.5 17.5 10.5" />
+            </g>
+        </symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24">
+            <path d="M19 12H5M10 7l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+        </symbol>
+    </svg>
+
+    <div class="shell">
+
+        <aside class="rail">
+            <a class="brand" href="@Url.Action("Index", panel)">
+                <span class="brand__mark"><svg viewBox="0 0 240 120" aria-hidden="true"><use href="#logo-shoe" /></svg></span>
+                <span>
+                    <span class="brand__name">Sneakers Shop</span>
+                    <span class="brand__sub">@(isAdmin ? "администратор" : "менеджер")</span>
+                </span>
+            </a>
+
+            <nav class="rail__nav">
+                <div class="nav-label">Работа</div>
+                <a href="@Url.Action("Index", panel)" aria-current="@Cur("index")" title="Обзор">
+                    <svg><use href="#i-grid" /></svg><span>Обзор</span>
+                </a>
+                <a href="@Url.Action("Orders", panel)" aria-current="@Cur("orders")" title="Заказы">
+                    <svg><use href="#i-bag" /></svg><span>Заказы</span>
+                </a>
+                <a href="@Url.Action("Stock", panel)" aria-current="@Cur("stock")" title="Остатки">
+                    <svg><use href="#i-box" /></svg><span>Остатки</span>
+                </a>
+
+                @if (isAdmin)
+                {
+                    <div class="nav-label" style="margin-top:var(--s4)">Каталог</div>
+                    <a href="@Url.Action("Products", panel)" aria-current="@Cur("products")" title="Товары">
+                        <svg><use href="#i-tag" /></svg><span>Товары</span>
+                    </a>
+                    <a href="@Url.Action("Users", panel)" aria-current="@Cur("users")" title="Пользователи">
+                        <svg><use href="#i-users" /></svg><span>Пользователи</span>
+                    </a>
+                }
+            </nav>
+
+            <div class="rail__spacer"></div>
+
+            <div class="rail__foot">
+                <a class="logout" href="@Url.Action("Logout", "Account")">
+                    <svg><use href="#i-logout" /></svg><span>Выйти</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="workspace">
+
+            <header class="topbar">
+                <div class="topbar__crumb mono">
+                    <span class="dim">Панель</span>
+                    <span class="dim" aria-hidden="true">/</span>
+                    <span class="topbar__crumb-cur">@ViewData["Title"]</span>
+                </div>
+
+                <div class="topbar__spacer"></div>
+
+                <div class="topbar__user">
+                    <div>
+                        <span class="topbar__fio">@fio</span>
+                        <span class="topbar__role">@role</span>
+                    </div>
+                    <div class="avatar" title="@fio">@initials</div>
+                </div>
+
+                <button class="icon-btn" type="button" data-theme-toggle aria-label="Сменить тему">
+                    <svg><use href="#i-moon" /></svg>
+                </button>
+            </header>
+
+            <main class="content">
+                @if (TempData["Ok"] is string ok)
+                {
+                    <div class="alert alert--ok">
+                        <svg><use href="#i-check" /></svg>
+                        <span>@ok</span>
+                    </div>
+                }
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="alert alert--error">
+                        <svg><use href="#i-alert" /></svg>
+                        <span>@error</span>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var root = document.documentElement;
+                var current = root.getAttribute('data-theme');
+                if (!current) {
+                    current = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                var next = current === 'dark' ? 'light' : 'dark';
+                root.setAttribute('data-theme', next);
+                try { localStorage.setItem('panel-theme', next); } catch (e) { }
+                syncIcon(next);
+            });
+        });
+
+        function syncIcon(theme) {
+            document.querySelectorAll('[data-theme-toggle] use').forEach(function (u) {
+                u.setAttribute('href', theme === 'dark' ? '#i-sun' : '#i-moon');
+            });
+        }
+
+        (function () {
+            var t = document.documentElement.getAttribute('data-theme');
+            if (!t) {
+                t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            syncIcon(t);
+        })();
+    </script>
+</body>
+</html>

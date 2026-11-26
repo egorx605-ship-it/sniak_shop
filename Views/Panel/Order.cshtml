@@ -1,0 +1,271 @@
+@model SneakersShopWeb.Models.Order
+@using SneakersShopWeb.Models
+@{
+    Layout = "_PanelLayout";
+    var isAdmin = ViewData["IsAdmin"] as bool? ?? false;
+    var panel = isAdmin ? "Admin" : "Manager";
+    var options = ViewBag.ProductItems as List<ProductItem> ?? new List<ProductItem>();
+    var errors = ViewBag.Errors as List<string>;
+    var ru = System.Globalization.CultureInfo.GetCultureInfo("ru-RU");
+    string Money(decimal v) => v.ToString("N0", ru) + " ₽";
+    string Num(decimal v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+    var rows = Model.Items.Count > 0
+        ? Model.Items.ToList()
+        : new List<OrderItem> { new OrderItem { Quantity = 1 } };
+
+    var initialTotal = Model.Items.Sum(i => i.Quantity * i.UnitPrice);
+    var initialQty = Model.Items.Sum(i => i.Quantity);
+}
+
+<form id="orderForm" method="post" action="@Url.Action("SaveOrder", panel)" novalidate>
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@(Model.Id > 0 ? Model.Id.ToString() : "")" />
+
+    <div class="page-head" style="margin-bottom:var(--s5)">
+        <div>
+            <a class="btn btn--ghost btn--sm" href="@Url.Action("Orders", panel)" style="margin-bottom:var(--s3)">
+                <svg><use href="#i-arrow-left" /></svg>К заказам
+            </a>
+            <h2 class="page-title">@(Model.Id > 0 ? $"Заказ №{Model.Id}" : "Новый заказ")</h2>
+            <p class="page-lead">
+                @(Model.Id > 0
+                    ? "Изменение позиций или количеств пересчитает остатки на складе."
+                    : "После сохранения выбранные пары спишутся со склада.")
+            </p>
+        </div>
+    </div>
+
+    @if (errors != null && errors.Count > 0)
+    {
+        <div class="alert alert--error" style="margin-bottom:var(--s4)">
+            <svg><use href="#i-alert" /></svg>
+            <ul>
+                @foreach (var error in errors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="order-layout">
+        <div style="display:flex;flex-direction:column;gap:var(--s5);min-width:0">
+
+            <section class="card">
+                <div class="card__head">
+                    <h2>Клиент</h2>
+                    <div class="mono dim">Кому оформляем</div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="lastName">Фамилия</label>
+                        <input class="input" id="lastName" name="clientLastName" value="@Model.ClientLastName"
+                               placeholder="Петров" autocomplete="off" />
+                    </div>
+                    <div class="field">
+                        <label for="firstName">Имя</label>
+                        <input class="input" id="firstName" name="clientFirstName" value="@Model.ClientFirstName"
+                               placeholder="Иван" autocomplete="off" />
+                    </div>
+                    <div class="field">
+                        <label for="middleName">Отчество</label>
+                        <input class="input" id="middleName" name="clientMiddleName" value="@Model.ClientMiddleName"
+                               placeholder="необязательно" autocomplete="off" />
+                    </div>
+                </div>
+
+                <div class="form-grid" style="margin-top:var(--s4)">
+                    <div class="field" style="max-width:240px">
+                        <label for="orderDate">Дата заказа</label>
+                        <input class="input" id="orderDate" type="date" name="orderDate"
+                               value="@Model.OrderDate.ToString("yyyy-MM-dd")" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card__head">
+                    <h2>Позиции</h2>
+                    <div class="mono dim">Наличие указано в списке</div>
+                    <div style="flex:1"></div>
+                    <button type="button" class="btn btn--quiet btn--sm" id="addItem">
+                        <svg><use href="#i-plus" /></svg>Добавить позицию
+                    </button>
+                </div>
+
+                <div class="items" id="items">
+                    @foreach (var row in rows)
+                    {
+                        <div class="item-row">
+                            <div class="field">
+                                <label>Товар и размер</label>
+                                <select class="select" name="productItemId">
+                                    <option value="">— выберите товар —</option>
+                                    @foreach (var option in options)
+                                    {
+                                        <option value="@option.Id"
+                                                data-price="@Num(option.Product?.Price ?? 0m)"
+                                                title="Размер @option.Size?.Value · @option.Product?.Name · в наличии @option.Quantity шт."
+                                                selected="@(row.ProductItemId == option.Id ? "selected" : null)">
+                                            @option.Size?.Value · @option.Product?.Name · @option.Quantity шт.
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label>Кол-во</label>
+                                <input class="input" type="number" name="quantity" min="1" step="1"
+                                       value="@(row.Quantity > 0 ? row.Quantity : 1)" inputmode="numeric" />
+                            </div>
+                            <div class="item-row__sum">
+                                @(row.ProductItemId > 0 ? Money(row.Quantity * row.UnitPrice) : "—")
+                            </div>
+                            <button class="remove" type="button" aria-label="Удалить позицию">
+                                <svg><use href="#i-trash" /></svg>
+                            </button>
+                        </div>
+                    }
+                </div>
+            </section>
+        </div>
+
+        <aside class="sticky-summary card">
+            <div class="mono dim">Итого</div>
+            <div class="summary-total" id="orderTotal">@Money(initialTotal)</div>
+
+            <div class="hr"></div>
+
+            <div class="summary-line">
+                <span class="muted">Пар в заказе</span>
+                <span class="num" id="orderCount">@initialQty</span>
+            </div>
+            <div class="summary-line">
+                <span class="muted">Позиций</span>
+                <span class="num" id="orderPositions">@Model.Items.Count</span>
+            </div>
+
+            <div class="hr"></div>
+
+            <button class="btn btn--primary" type="submit">
+                <svg><use href="#i-check" /></svg>Сохранить заказ
+            </button>
+            <a class="btn btn--ghost" href="@Url.Action("Orders", panel)">Отмена</a>
+
+            @if (Model.Id > 0)
+            {
+                <button class="btn btn--danger" type="submit" form="deleteForm"
+                        onclick="return confirm('Удалить заказ №@Model.Id? Пары вернутся на склад.');">
+                    <svg><use href="#i-trash" /></svg>Удалить заказ
+                </button>
+            }
+        </aside>
+    </div>
+</form>
+
+@if (Model.Id > 0)
+{
+    <form id="deleteForm" method="post" action="@Url.Action("DeleteOrder", panel, new { id = Model.Id })">
+        @Html.AntiForgeryToken()
+    </form>
+}
+
+<template id="itemTemplate">
+    <div class="item-row">
+        <div class="field">
+            <label>Товар и размер</label>
+            <select class="select" name="productItemId"></select>
+        </div>
+        <div class="field">
+            <label>Кол-во</label>
+            <input class="input" type="number" name="quantity" min="1" step="1" value="1" inputmode="numeric" />
+        </div>
+        <div class="item-row__sum">—</div>
+        <button class="remove" type="button" aria-label="Удалить позицию">
+            <svg><use href="#i-trash" /></svg>
+        </button>
+    </div>
+</template>
+
+<script>
+    (function () {
+        var items = document.getElementById('items');
+        var template = document.getElementById('itemTemplate');
+        var totalEl = document.getElementById('orderTotal');
+        var countEl = document.getElementById('orderCount');
+        var positionsEl = document.getElementById('orderPositions');
+
+        function money(value) {
+            return value.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' ₽';
+        }
+
+        function recalc() {
+            var total = 0;
+            var pairs = 0;
+            var positions = 0;
+
+            Array.prototype.forEach.call(items.querySelectorAll('.item-row'), function (row) {
+                var select = row.querySelector('select');
+                var qtyInput = row.querySelector('input[type="number"]');
+                var qty = parseInt(qtyInput.value, 10);
+
+                if (isNaN(qty) || qty < 0) qty = 0;
+
+                var chosen = select.selectedIndex > 0;
+                var price = chosen ? parseFloat(select.options[select.selectedIndex].dataset.price || '0') : 0;
+                var sum = price * qty;
+
+                row.querySelector('.item-row__sum').textContent =
+                    chosen && qty > 0 ? money(sum) : '—';
+
+                if (chosen && qty > 0) {
+                    total += sum;
+                    pairs += qty;
+                    positions += 1;
+                }
+            });
+
+            totalEl.textContent = money(total);
+            countEl.textContent = pairs;
+            positionsEl.textContent = positions;
+        }
+
+        items.addEventListener('input', recalc);
+        items.addEventListener('change', recalc);
+
+        items.addEventListener('click', function (event) {
+            var button = event.target.closest('.remove');
+            if (!button) return;
+
+            var row = button.closest('.item-row');
+            var all = items.querySelectorAll('.item-row');
+
+            if (all.length > 1) {
+                row.remove();
+            } else {
+                row.querySelector('select').selectedIndex = 0;
+                row.querySelector('input[type="number"]').value = 1;
+            }
+
+            recalc();
+        });
+
+        document.getElementById('addItem').addEventListener('click', function () {
+            var node = template.content.firstElementChild.cloneNode(true);
+            var source = items.querySelector('select');
+            var select = node.querySelector('select');
+
+            if (source) {
+                select.innerHTML = source.innerHTML;
+            }
+
+            select.selectedIndex = 0;
+            items.appendChild(node);
+            select.focus();
+            recalc();
+        });
+
+        recalc();
+    })();
+</script>

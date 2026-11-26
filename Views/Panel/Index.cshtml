@@ -1,0 +1,162 @@
+@model SneakersShopWeb.Models.DashboardVm
+@{
+    Layout = "_PanelLayout";
+    var isAdmin = ViewData["IsAdmin"] as bool? ?? false;
+    var panel = isAdmin ? "Admin" : "Manager";
+    var ru = System.Globalization.CultureInfo.GetCultureInfo("ru-RU");
+    string Money(decimal v) => v.ToString("N0", ru) + " ₽";
+    string D(DateOnly d) => d.ToString("dd.MM.yyyy");
+}
+
+<div class="page-head">
+    <div>
+        <h2 class="page-title">Обзор</h2>
+        <p class="page-lead">
+            @if (isAdmin)
+            {
+                <text>Заказы, склад и каталог в одном месте. Остатки пересчитываются автоматически при изменении заказов.</text>
+            }
+            else
+            {
+                <text>Заказы и складские остатки. Остатки пересчитываются автоматически при изменении заказов.</text>
+            }
+        </p>
+    </div>
+    <div style="flex:1"></div>
+    <a class="btn btn--primary" href="@Url.Action("Order", panel)">
+        <svg><use href="#i-plus" /></svg>Новый заказ
+    </a>
+</div>
+
+<section class="kpis">
+    <div class="kpi">
+        <div class="kpi__label">Заказы</div>
+        <div class="kpi__value">@Model.OrdersCount</div>
+        <div class="kpi__hint">в этом месяце — @Model.MonthOrders</div>
+    </div>
+
+    <div class="kpi kpi--accent">
+        <div class="kpi__label">Выручка</div>
+        <div class="kpi__value">@Money(Model.Revenue)</div>
+        <div class="kpi__hint">за месяц — @Money(Model.MonthRevenue)</div>
+    </div>
+
+    <div class="kpi">
+        <div class="kpi__label">На складе</div>
+        <div class="kpi__value">@Model.Units <span style="font-size:16px;font-weight:400;color:var(--label-3)">@RuFormat.Plural(Model.Units, "пара", "пары", "пар")</span></div>
+        <div class="kpi__hint">@RuFormat.Positions(Model.Positions) по размерам</div>
+    </div>
+
+    <div class="kpi">
+        <div class="kpi__label">Низкий остаток</div>
+        <div class="kpi__value" style="@(Model.LowStockCount > 0 ? "color:var(--warn)" : "")">@Model.LowStockCount</div>
+        <div class="kpi__hint">@RuFormat.Positions(Model.LowStockCount) с остатком ≤ 3</div>
+    </div>
+</section>
+
+@if (isAdmin)
+{
+    <section class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+        <a class="card" href="@Url.Action("Products", panel)" style="display:flex;align-items:center;gap:var(--s3)">
+            <span class="empty__icon" style="width:40px;height:40px;border-radius:12px">
+                <svg style="width:18px;height:18px"><use href="#i-tag" /></svg>
+            </span>
+            <span>
+                <span class="mono dim">Каталог</span>
+                <span style="display:block;font-weight:600">Товары · @Model.ProductsCount</span>
+            </span>
+        </a>
+        <a class="card" href="@Url.Action("Users", panel)" style="display:flex;align-items:center;gap:var(--s3)">
+            <span class="empty__icon" style="width:40px;height:40px;border-radius:12px">
+                <svg style="width:18px;height:18px"><use href="#i-users" /></svg>
+            </span>
+            <span>
+                <span class="mono dim">Доступ</span>
+                <span style="display:block;font-weight:600">Пользователи · @Model.UsersCount</span>
+            </span>
+        </a>
+    </section>
+}
+
+<div class="split">
+    <section class="card card--flush">
+        <div class="card__head" style="padding:var(--s5) var(--s5) 0;margin-bottom:var(--s3)">
+            <h2>Последние заказы</h2>
+            <div class="mono dim">@Model.OrdersCount всего</div>
+            <div style="flex:1"></div>
+            <a class="btn btn--ghost btn--sm" href="@Url.Action("Orders", panel)">Все заказы</a>
+        </div>
+
+        @if (Model.RecentOrders.Count == 0)
+        {
+            <div class="empty">
+                <span class="empty__icon"><svg><use href="#i-bag" /></svg></span>
+                <h3>Заказов пока нет</h3>
+                <p class="muted" style="margin:0">Создайте первый заказ — остатки спишутся со склада.</p>
+                <a class="btn btn--primary" href="@Url.Action("Order", panel)">Создать заказ</a>
+            </div>
+        }
+        else
+        {
+            <div class="tbl-wrap">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>Заказ</th>
+                            <th>Дата</th>
+                            <th>Клиент</th>
+                            <th class="t-right">Позиций</th>
+                            <th class="t-right">Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td class="t-strong">
+                                    <a href="@Url.Action("Order", panel, new { id = order.Id })">№@order.Id</a>
+                                </td>
+                                <td class="t-nowrap muted">@D(order.OrderDate)</td>
+                                <td>@order.ClientFullName</td>
+                                <td class="t-right num">@order.Items.Sum(i => i.Quantity)</td>
+                                <td class="t-right t-strong num">@Money(order.TotalSum)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section class="card">
+        <div class="card__head">
+            <h2>Пора пополнить</h2>
+            <div style="flex:1"></div>
+            <a class="btn btn--ghost btn--sm" href="@Url.Action("Stock", panel)">Склад</a>
+        </div>
+
+        @if (Model.LowStock.Count == 0)
+        {
+            <p class="muted" style="margin:0">Все размеры в наличии больше трёх пар.</p>
+        }
+        else
+        {
+            <div style="display:flex;flex-direction:column;gap:var(--s3)">
+                @foreach (var item in Model.LowStock)
+                {
+                    <div style="display:flex;align-items:center;gap:var(--s3)">
+                        <div style="min-width:0;flex:1">
+                            <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                                @item.Product?.Name
+                            </div>
+                            <div class="mono dim" style="margin-top:2px">размер @item.Size?.Value</div>
+                        </div>
+                        <span class="badge @(item.Quantity == 0 ? "badge--out" : "badge--low")">
+                            <span class="dot"></span>@item.Quantity шт.
+                        </span>
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>

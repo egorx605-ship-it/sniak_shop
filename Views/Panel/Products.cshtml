@@ -1,0 +1,99 @@
+@model List<SneakersShopWeb.Models.Product>
+@{
+    Layout = "_PanelLayout";
+    var query = ViewBag.Query as string ?? "";
+    var ru = System.Globalization.CultureInfo.GetCultureInfo("ru-RU");
+    string Money(decimal v) => v.ToString("N0", ru) + " ₽";
+}
+
+<div class="page-head">
+    <div>
+        <h2 class="page-title">Товары</h2>
+        <p class="page-lead">Каталог и суммарный остаток по каждой модели. Количеством по размерам управляют на складе.</p>
+    </div>
+    <div style="flex:1"></div>
+    <a class="btn btn--quiet" href="@Url.Action("Stock", "Admin")">
+        <svg><use href="#i-box" /></svg>Остатки
+    </a>
+</div>
+
+<form class="toolbar" method="get" action="@Url.Action("Products", "Admin")" role="search">
+    <div class="search">
+        <svg><use href="#i-search" /></svg>
+        <input class="input" type="search" name="q" value="@query" placeholder="Поиск по названию" autocomplete="off" />
+    </div>
+    @if (!string.IsNullOrWhiteSpace(query))
+    {
+        <a class="btn btn--ghost" href="@Url.Action("Products", "Admin")">Сбросить</a>
+    }
+    <span class="badge badge--neutral">@RuFormat.Models(Model.Count)</span>
+</form>
+
+<section class="card card--flush">
+    @if (Model.Count == 0)
+    {
+        <div class="empty">
+            <span class="empty__icon"><svg><use href="#i-tag" /></svg></span>
+            <h3>Ничего не найдено</h3>
+            <p class="muted" style="margin:0">Попробуйте другой запрос.</p>
+        </div>
+    }
+    else
+    {
+        <div class="tbl-wrap">
+            <table class="tbl">
+                <thead>
+                    <tr>
+                        <th>Модель</th>
+                        <th class="t-right">Цена</th>
+                        <th class="t-right">Размеров</th>
+                        <th class="t-right">На складе</th>
+                        <th>Статус</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var product in Model)
+                    {
+                        var units = product.ProductItems.Sum(i => i.Quantity);
+                        var sizes = product.ProductItems.Count;
+
+                        <tr>
+                            <td>
+                                <div class="t-strong">@product.Name</div>
+                                @if (!string.IsNullOrWhiteSpace(product.Description))
+                                {
+                                    <div class="dim" style="font-size:12px;margin-top:2px;max-width:52ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+                                        @product.Description
+                                    </div>
+                                }
+                            </td>
+                            <td class="t-right num">@Money(product.Price)</td>
+                            <td class="t-right num muted">@sizes</td>
+                            <td class="t-right t-strong num">@units</td>
+                            <td>
+                                @if (units == 0)
+                                {
+                                    <span class="badge badge--out"><span class="dot"></span>нет в наличии</span>
+                                }
+                                else if (units <= 3)
+                                {
+                                    <span class="badge badge--low"><span class="dot"></span>мало</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge--ok"><span class="dot"></span>в наличии</span>
+                                }
+                            </td>
+                            <td class="t-right t-nowrap">
+                                <a class="btn btn--ghost btn--sm" href="@Url.Action("Stock", "Admin", new { q = product.Name })">
+                                    <svg><use href="#i-box" /></svg>Склад
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

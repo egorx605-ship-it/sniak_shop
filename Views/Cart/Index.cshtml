@@ -1,0 +1,108 @@
+@model List<SneakersShopWeb.Models.ProductItem>
+
+@{
+    Layout = "_ShopLayout";
+    ViewData["Title"] = "Корзина";
+    ViewData["Active"] = "cart";
+
+    var total = Model.Sum(pi => pi.Product?.Price ?? 0m);
+    var isAuth = User.Identity?.IsAuthenticated == true;
+}
+
+<div class="head">
+    <div>
+        <div class="eyebrow mono"><span class="dot"></span>Корзина</div>
+        <h1 class="large-title">Ваш заказ</h1>
+    </div>
+    @if (Model.Count > 0)
+    {
+        <div class="meta footnote muted">@RuFormat.Positions(Model.Count) · @RuFormat.Pairs(Model.Count)</div>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <section class="cart-empty">
+        <div class="cart-empty__icon"><svg><use href="#i-bag" /></svg></div>
+        <h2 class="title-3">Пока пусто</h2>
+        <p class="footnote muted" style="max-width: 320px">
+            Выберите пару в каталоге — размеры и наличие уже под рукой.
+        </p>
+        <a class="btn btn--quiet btn--sm" href="@Url.Action("Index", "Home")">
+            <svg><use href="#i-arrow" /></svg>
+            В каталог
+        </a>
+    </section>
+}
+else
+{
+    <div class="cart-layout">
+        <section class="list">
+            @foreach (var pi in Model)
+            {
+                var product = pi.Product!;
+                <div class="row">
+                    <div class="row__media">
+                        @if (!string.IsNullOrWhiteSpace(product.ImagePath))
+                        {
+                            <img src="@product.ImagePath" alt="@product.Name" loading="lazy" onerror="this.remove()" />
+                        }
+                        else
+                        {
+                            <svg class="media__fallback" aria-hidden="true"><use href="#shoe" /></svg>
+                        }
+                    </div>
+
+                    <div class="row__info">
+                        <b title="@product.Name">@product.Name</b>
+                        <span class="footnote muted">
+                            Размер @pi.Size?.Value
+                            @if (!string.IsNullOrWhiteSpace(product.Description))
+                            {
+                                <text> · @product.Description</text>
+                            }
+                        </span>
+                    </div>
+
+                    <div class="row__end">
+                        <span class="price">@product.Price.ToString("N0") ₽</span>
+                        <span class="caption dim">1 пара</span>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <aside class="summary">
+            <div class="summary__line">
+                <span class="footnote muted">Товары</span>
+                <span class="footnote num">@total.ToString("N0") ₽</span>
+            </div>
+            <div class="summary__line">
+                <span class="footnote muted">Доставка</span>
+                <span class="footnote num">Бесплатно</span>
+            </div>
+
+            <div class="hr"></div>
+
+            <div class="summary__line">
+                <span class="headline">Итого</span>
+                <span class="summary__total">@total.ToString("N0") ₽</span>
+            </div>
+
+            <form action="@Url.Action("Checkout", "Cart")" method="post">
+                <button class="btn btn--primary" type="submit">Оформить заказ</button>
+            </form>
+
+            @if (!isAuth)
+            {
+                <p class="footnote dim" style="text-align: center; margin: 0">
+                    Для оформления нужно войти в аккаунт.
+                </p>
+            }
+
+            <a class="btn btn--ghost" href="@Url.Action("Index", "Home")" style="justify-content: center">
+                Продолжить покупки
+            </a>
+        </aside>
+    </div>
+}

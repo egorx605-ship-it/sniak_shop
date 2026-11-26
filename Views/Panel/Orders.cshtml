@@ -1,0 +1,96 @@
+@model List<SneakersShopWeb.Models.Order>
+@{
+    Layout = "_PanelLayout";
+    var isAdmin = ViewData["IsAdmin"] as bool? ?? false;
+    var panel = isAdmin ? "Admin" : "Manager";
+    var query = ViewBag.Query as string ?? "";
+    var ru = System.Globalization.CultureInfo.GetCultureInfo("ru-RU");
+    string Money(decimal v) => v.ToString("N0", ru) + " ₽";
+    string D(DateOnly d) => d.ToString("dd.MM.yyyy");
+}
+
+<div class="page-head">
+    <div>
+        <h2 class="page-title">Заказы</h2>
+        <p class="page-lead">Просмотр, добавление и редактирование заказов. При сохранении остатки на складе пересчитываются.</p>
+    </div>
+    <div style="flex:1"></div>
+    <a class="btn btn--primary" href="@Url.Action("Order", panel)">
+        <svg><use href="#i-plus" /></svg>Новый заказ
+    </a>
+</div>
+
+<div class="toolbar">
+    <form class="search" method="get" action="@Url.Action("Orders", panel)" role="search">
+        <svg><use href="#i-search" /></svg>
+        <input class="input" type="search" name="q" value="@query" placeholder="Поиск по клиенту или номеру заказа" autocomplete="off" />
+    </form>
+    <span class="badge badge--neutral">@RuFormat.Orders(Model.Count)</span>
+</div>
+
+<section class="card card--flush">
+    @if (Model.Count == 0)
+    {
+        <div class="empty">
+            <span class="empty__icon"><svg><use href="#i-bag" /></svg></span>
+            <h3>@(string.IsNullOrWhiteSpace(query) ? "Заказов пока нет" : "Ничего не найдено")</h3>
+            <p class="muted" style="margin:0">
+                @(string.IsNullOrWhiteSpace(query)
+                    ? "Создайте первый заказ — позиции спишутся со склада."
+                    : "Попробуйте другой запрос или сбросьте фильтр.")
+            </p>
+            @if (string.IsNullOrWhiteSpace(query))
+            {
+                <a class="btn btn--primary" href="@Url.Action("Order", panel)">Создать заказ</a>
+            }
+            else
+            {
+                <a class="btn btn--quiet" href="@Url.Action("Orders", panel)">Сбросить фильтр</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="tbl-wrap">
+            <table class="tbl">
+                <thead>
+                    <tr>
+                        <th>Заказ</th>
+                        <th>Дата</th>
+                        <th>Клиент</th>
+                        <th class="t-right">Позиций</th>
+                        <th class="t-right">Сумма</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        <tr>
+                            <td class="t-strong t-nowrap">
+                                <a href="@Url.Action("Order", panel, new { id = order.Id })">№@order.Id</a>
+                            </td>
+                            <td class="t-nowrap muted">@D(order.OrderDate)</td>
+                            <td>@order.ClientFullName</td>
+                            <td class="t-right num">@order.Items.Sum(i => i.Quantity)</td>
+                            <td class="t-right t-strong num">@Money(order.TotalSum)</td>
+                            <td class="t-right t-nowrap">
+                                <a class="btn btn--ghost btn--sm" href="@Url.Action("Order", panel, new { id = order.Id })">
+                                    <svg><use href="#i-edit" /></svg>Изменить
+                                </a>
+                                <form method="post" action="@Url.Action("DeleteOrder", panel, new { id = order.Id })"
+                                      style="display:inline"
+                                      onsubmit="return confirm('Удалить заказ №@order.Id? Пары вернутся на склад.');">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn--danger btn--sm" type="submit">
+                                        <svg><use href="#i-trash" /></svg>Удалить
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
