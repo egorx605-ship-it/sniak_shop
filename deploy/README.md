@@ -8,7 +8,8 @@ ASP.NET Core 11 (MVC) + PostgreSQL 18. Схема и демо-данные ле�
 
 ## Вариант 1 — Render (бесплатно, карта не нужна)
 
-1. Зарегистрируйтесь на [render.com](https://render.com) через GitHub.
+1. Зарегистрируйтесь на [render.com](https://render.com) через GitHub:
+   **Get Started → GitHub → Authorize Render**.
 2. Dashboard → **New** → **Blueprint**.
 3. Выберите репозиторий `egorx605-ship-it/sniak_shop` (ветка `main`) → **Apply**.
 
@@ -21,6 +22,12 @@ Render по `render.yaml` создаст web-сервис и PostgreSQL, сам 
 - сервис засыпает через 15 минут без запросов, первый запрос после сна — около минуты;
 - бесплатная база удаляется через 30 дней после создания (данные можно пересоздать);
 - 750 часов работы в месяц на бесплатные сервисы.
+
+### Если база истекла (через 30 дней)
+
+`Dashboard → Databases → sneakers-db → Upgrade` или создайте новую бесплатную базу
+и поменяйте `DATABASE_URL` у сервиса (`Environment → DATABASE_URL`).
+Таблицы и демо-данные приложение создаст заново.
 
 ## Вариант 2 — VPS + Docker
 
