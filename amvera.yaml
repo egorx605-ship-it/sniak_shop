@@ -1,0 +1,13 @@
+# Конфигурация для Amvera Cloud (amvera.ru): деплой Docker-образа из этого репозитория.
+# На VPS не используется — там docker-compose.yml.
+meta:
+  environment: docker
+  toolchain:
+    name: docker
+
+build:
+  dockerfile: Dockerfile
+
+run:
+  # ASP.NET Core в Dockerfile слушает 8080 (по умолчанию Amvera ждёт 80)
+  containerPort: 8080
