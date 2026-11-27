@@ -448,7 +448,7 @@ INSERT INTO public.order_items VALUES (9, 5, 12, 1, 7490.00);
 -- Data for Name: orders; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.orders VALUES (5, '2026-11-16', 'костин', 'костя', NULL, 7490.00);
+INSERT INTO public.orders VALUES (5, '2026-11-16', 'Цыпленков', 'Егор', NULL, 7490.00);
 
 
 --
@@ -542,7 +542,7 @@ INSERT INTO public.subcategories VALUES (3, 'Классические', 2);
 -- Data for Name: users; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.users VALUES (1, 'admin', 'Петров', 'Иван', 'Сергеевич', 1);
+INSERT INTO public.users VALUES (1, 'admin', 'Цыпленков', 'Егор', NULL, 1);
 INSERT INTO public.users VALUES (2, 'manager', 'Сидорова', 'Анна', 'Петровна', 2);
 INSERT INTO public.users VALUES (3, 'user', 'Иванов', 'Алексей', 'Игоревич', 3);
 
